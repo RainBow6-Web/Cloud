@@ -1,0 +1,126 @@
+@startuml
+' Définition du style général
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor<<users>> LightBlue
+    BackgroundColor<<sessions>> LightGreen
+    BackgroundColor<<login_attempts>> LightYellow
+    BackgroundColor<<entreprises>> LightPink
+    BackgroundColor<<signalements>> LightCoral
+    BackgroundColor<<signalement_history>> LightGray
+}
+
+' ============================================
+' TABLE: users
+' ============================================
+class users <<users>> {
+    +id : SERIAL <<PK>>
+    +uid : UUID
+    +email : VARCHAR
+    +password_hash : VARCHAR
+    +display_name : VARCHAR
+    +role : VARCHAR
+    +is_active : BOOLEAN
+    +is_locked : BOOLEAN
+    +failed_login_attempts : INTEGER
+    +locked_until : TIMESTAMP
+    +email_verified : BOOLEAN
+    +last_login : TIMESTAMP
+    +created_at : TIMESTAMP
+    +updated_at : TIMESTAMP
+}
+
+' ============================================
+' TABLE: sessions
+' ============================================
+class sessions <<sessions>> {
+    +id : SERIAL <<PK>>
+    +user_id : INTEGER <<FK>>
+    +token_hash : VARCHAR
+    +refresh_token_hash : VARCHAR
+    +ip_address : VARCHAR
+    +user_agent : TEXT
+    +is_valid : BOOLEAN
+    +expires_at : TIMESTAMP
+    +created_at : TIMESTAMP
+}
+
+' ============================================
+' TABLE: login_attempts
+' ============================================
+class login_attempts <<login_attempts>> {
+    +id : SERIAL <<PK>>
+    +email : VARCHAR
+    +ip_address : VARCHAR
+    +user_agent : TEXT
+    +success : BOOLEAN
+    +failure_reason : VARCHAR
+    +created_at : TIMESTAMP
+}
+
+' ============================================
+' TABLE: entreprises
+' ============================================
+class entreprises <<entreprises>> {
+    +id : SERIAL <<PK>>
+    +uid : UUID
+    +name : VARCHAR
+    +description : TEXT
+    +contact_email : VARCHAR
+    +contact_phone : VARCHAR
+    +address : TEXT
+    +is_active : BOOLEAN
+    +created_at : TIMESTAMP
+    +updated_at : TIMESTAMP
+}
+
+' ============================================
+' TABLE: signalements
+' ============================================
+class signalements <<signalements>> {
+    +id : SERIAL <<PK>>
+    +uid : UUID
+    +title : VARCHAR
+    +description : TEXT
+    +category : VARCHAR
+    +status : VARCHAR
+    +priority : VARCHAR
+    +latitude : DECIMAL
+    +longitude : DECIMAL
+    +address : TEXT
+    +photo_url : TEXT
+    +surface_area : DECIMAL
+    +estimated_budget : DECIMAL
+    +actual_cost : DECIMAL
+    +created_by : INTEGER <<FK>>
+    +assigned_to : INTEGER <<FK>>
+    +entreprise_id : INTEGER <<FK>>
+    +resolved_at : TIMESTAMP
+    +created_at : TIMESTAMP
+    +updated_at : TIMESTAMP
+}
+
+' ============================================
+' TABLE: signalement_history
+' ============================================
+class signalement_history <<signalement_history>> {
+    +id : SERIAL <<PK>>
+    +signalement_id : INTEGER <<FK>>
+    +changed_by : INTEGER <<FK>>
+    +field_name : VARCHAR
+    +old_value : TEXT
+    +new_value : TEXT
+    +created_at : TIMESTAMP
+}
+
+' ============================================
+' RELATIONS
+' ============================================
+users "1" -- "0..*" sessions : user_id
+users "1" -- "0..*" signalements : created_by
+users "1" -- "0..*" signalements : assigned_to
+users "1" -- "0..*" signalement_history : changed_by
+signalements "1" -- "0..*" signalement_history : signalement_id
+entreprises "1" -- "0..*" signalements : entreprise_id
+
+@enduml
